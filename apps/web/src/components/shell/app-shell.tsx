@@ -78,7 +78,18 @@ export function AppShell({
       <main className="app-main">
         {landing ? (
           <header className="landing-nav">
-            <span>DISCOVER. COLLECT. COMPETE. COPY.</span>
+            <button
+              className="logo"
+              onClick={() => navigate("/")}
+              aria-label="MyQuant home"
+            >
+              <span>◢◤</span> MYQUANT
+            </button>
+            <nav className="landing-links" aria-label="Landing navigation">
+              <a href="#how-it-works">How it works</a>
+              <a href="#genesis">Genesis</a>
+              <a href="#roadmap">Roadmap</a>
+            </nav>
             <button className="button lime" onClick={() => navigate("/app")}>
               Launch App ↗
             </button>

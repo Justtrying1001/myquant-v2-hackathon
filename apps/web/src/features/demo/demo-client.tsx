@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/shell/app-shell";
 import { resolveRoute, tabPath } from "@/lib/routes";
+import { demoMetrics, demoSparkline } from "@/lib/demo-metrics";
 import {
   baseScore,
   contribution,
@@ -562,7 +563,7 @@ export default function Home({ initialPath = "/" }: { initialPath?: string }) {
               read-only.
             </p>
           </div>
-          <div className="feature-row">
+          <div className="feature-row" id="how-it-works">
             <button onClick={() => go("Discover")}>
               <b>01</b>
               <strong>Find your Quants</strong>
@@ -584,7 +585,7 @@ export default function Home({ initialPath = "/" }: { initialPath?: string }) {
               <span>Explore the two-step concept ↗</span>
             </button>
           </div>
-          <section className="landing-season">
+          <section className="landing-season" id="genesis">
             <span className="eyebrow">
               SEASON 01 · GENESIS · COMMERCIAL REFERENCE SCENARIO
             </span>
@@ -604,32 +605,61 @@ export default function Home({ initialPath = "/" }: { initialPath?: string }) {
               </Button>
             </div>
           </section>
+          <section className="landing-roadmap" id="roadmap">
+            <span className="eyebrow">PRODUCT DIRECTION</span>
+            <h2>From discovery to participation.</h2>
+            <p>
+              Only the labeled demo interactions are available today. Future
+              stages require data, technical and regulatory validation.
+            </p>
+            <div className="landing-roadmap-grid">
+              <article>
+                <span>01 / GENESIS DEMO</span>
+                <h3>Discover · Collect · Compete</h3>
+                <p>
+                  Explore fictional Quant personas, open local demo packs and
+                  build a Fantasy lineup. Phoenix market inspection is
+                  read-only.
+                </p>
+              </article>
+              <article>
+                <span>02 / EXPANSION CONCEPT</span>
+                <h3>Copy in two steps</h3>
+                <p>
+                  Choose a Quant, allocate and confirm. The current preview uses
+                  a local simulation; real execution is future work.
+                </p>
+              </article>
+              <article>
+                <span>03 / FUTURE ECOSYSTEM</span>
+                <h3>More markets and protocols</h3>
+                <p>
+                  Potential additional perpetuals, prediction markets and social
+                  trading surfaces. No integrations or partnerships are claimed
+                  here.
+                </p>
+              </article>
+            </div>
+          </section>
         </>
       )}
       {view === "Dashboard" && (
         <>
-          <section className="dashboard-hero">
+          <section className="dashboard-welcome">
             <div>
-              <span className="eyebrow">
-                WELCOME TO MYQUANT · HACKATHON DEMO
-              </span>
-              <h1>
-                Discover, collect, compete
-                <br />
-                and <em>copy</em> top traders.
-              </h1>
+              <span className="eyebrow">OVERVIEW / HACKATHON DEMO</span>
+              <h1>Dashboard</h1>
               <p>
-                Explore fictional Quant personas, build a fantasy lineup, and
-                inspect separate read-only Phoenix observations.
+                Your local collection, Fantasy lineup and Copy concept at a
+                glance. Trader metrics below are synthetic samples.
               </p>
-              <div className="actions">
-                <Button onClick={() => go("Packs")}>Open a demo pack ↗</Button>
-                <Button ghost onClick={() => go("Discover")}>
-                  Explore Quants
-                </Button>
-              </div>
             </div>
-            <Art quant={quants[0]} rarity="Rare" />
+            <div className="actions">
+              <Button onClick={() => go("Discover")}>Discover Quants ↗</Button>
+              <Button ghost onClick={() => go("Packs")}>
+                Open a demo pack
+              </Button>
+            </div>
           </section>
           <div className="dashboard-stats">
             <div>
@@ -652,6 +682,55 @@ export default function Home({ initialPath = "/" }: { initialPath?: string }) {
                 {allocations.filter((a) => a.status !== "Stopped").length}
               </strong>
             </div>
+          </div>
+          <div className="dashboard-intelligence">
+            <section className="v2-panel">
+              <span className="eyebrow">SYNTHETIC WEEK 1 SCENARIO</span>
+              <h2>Top performing Quants</h2>
+              <div className="dashboard-top-list">
+                {[...quants]
+                  .filter((q) => q.active)
+                  .sort((a, b) => b.roi - a.roi)
+                  .slice(0, 4)
+                  .map((q, i) => (
+                    <button key={q.id} onClick={() => profile(q.id)}>
+                      <span className="rank">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="avatar" style={portraitStyle(q)}>
+                        {q.name[0]}
+                      </span>
+                      <span className="name">
+                        <strong>{q.name}</strong>
+                        <small>
+                          {q.market}-PERP · {q.style}
+                        </small>
+                      </span>
+                      <b>+{(q.roi * 100).toFixed(1)}%</b>
+                      <span>↗</span>
+                    </button>
+                  ))}
+              </div>
+            </section>
+            <section className="v2-panel">
+              <span className="eyebrow">SIMULATED SEASON</span>
+              <h2>Season progress</h2>
+              <p>
+                Week 1 is the interactive demo. Future weeks have no results
+                yet.
+              </p>
+              <div className="season-week-grid">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <span key={i} className={i === 0 ? "current" : ""}>
+                    W{i + 1}
+                    <small>{i === 0 ? "Open demo" : "Upcoming"}</small>
+                  </span>
+                ))}
+              </div>
+              <Button ghost onClick={() => go("Compete")}>
+                Competition hub ↗
+              </Button>
+            </section>
           </div>
           <div className="dashboard-grid">
             <section className="v2-panel">
@@ -747,38 +826,106 @@ export default function Home({ initialPath = "/" }: { initialPath?: string }) {
                   </select>
                 </label>
               </div>
-              <div className="roster-list">
+              <p className="fine">
+                Synthetic sample performance · fixed Week 1 scenario · no real
+                trader attribution.
+              </p>
+              <div className="quant-table-scroll">
+                <table className="quant-table">
+                  <thead>
+                    <tr>
+                      <th>Quant</th>
+                      <th>ROI</th>
+                      <th>P&amp;L</th>
+                      <th>Volume</th>
+                      <th>Equity</th>
+                      <th>Win rate</th>
+                      <th>Max DD</th>
+                      <th>Trend</th>
+                      <th>Cards</th>
+                      <th>Profile</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((q) => {
+                      const metrics = demoMetrics(q);
+                      return (
+                        <tr
+                          key={q.id}
+                          className={selected === q.id ? "selected" : ""}
+                        >
+                          <td>
+                            <span className="quant-identity">
+                              <span className="avatar" style={portraitStyle(q)}>
+                                {q.name[0]}
+                              </span>
+                              <span>
+                                <strong>{q.name}</strong>
+                                <small>
+                                  {q.style} · {q.market}-PERP
+                                </small>
+                              </span>
+                            </span>
+                          </td>
+                          <td
+                            className={
+                              q.roi >= 0 ? "value-positive" : "value-negative"
+                            }
+                          >
+                            {q.active
+                              ? `${q.roi >= 0 ? "+" : ""}${(q.roi * 100).toFixed(1)}%`
+                              : "Inactive"}
+                          </td>
+                          <td
+                            className={
+                              metrics.pnl >= 0
+                                ? "value-positive"
+                                : "value-negative"
+                            }
+                          >
+                            {q.active
+                              ? `${metrics.pnl >= 0 ? "+" : "−"}$${Math.abs(metrics.pnl).toLocaleString("en-US")}`
+                              : "—"}
+                          </td>
+                          <td>${metrics.volume.toLocaleString("en-US")}</td>
+                          <td>${metrics.equity.toLocaleString("en-US")}</td>
+                          <td>{metrics.winRate}%</td>
+                          <td>{metrics.maxDrawdown}%</td>
+                          <td>
+                            <svg
+                              className="quant-sparkline"
+                              viewBox="0 0 132 40"
+                              role="img"
+                              aria-label={`${q.name} synthetic trend`}
+                            >
+                              <polyline points={demoSparkline(q)} />
+                            </svg>
+                          </td>
+                          <td>
+                            {
+                              saved.cards.filter(
+                                (card) => card.quantId === q.id,
+                              ).length
+                            }
+                          </td>
+                          <td>
+                            <button
+                              className="quant-profile-link"
+                              onClick={() => profile(q.id)}
+                            >
+                              View profile ↗
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
                 {filtered.length === 0 && (
                   <p className="fine">
                     No fictional Quants match these filters.
                   </p>
                 )}
-                {filtered.map((q, i) => (
-                  <button
-                    className={selected === q.id ? "selected" : ""}
-                    key={q.id}
-                    onClick={() => profile(q.id)}
-                  >
-                    <span className="index">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="avatar" style={portraitStyle(q)}>
-                      {q.name[0]}
-                    </span>
-                    <span className="roster-name">
-                      <strong>{q.name}</strong>
-                      <small>
-                        {q.style} · {q.market}-PERP
-                      </small>
-                    </span>
-                    <b>
-                      {q.active
-                        ? `${q.roi >= 0 ? "+" : ""}${(q.roi * 100).toFixed(1)}%`
-                        : "Inactive"}
-                    </b>
-                    <span>↗</span>
-                  </button>
-                ))}
               </div>
             </div>
             <section className="profile">
@@ -816,7 +963,7 @@ export default function Home({ initialPath = "/" }: { initialPath?: string }) {
                   <>
                     <div className="stats">
                       <div>
-                        <small>SIMULATED WEEKLY ROI</small>
+                        <small>SIMULATED WEEK 1 ROI</small>
                         <strong>
                           {quant.active
                             ? `${quant.roi >= 0 ? "+" : ""}${(quant.roi * 100).toFixed(1)}%`
@@ -824,11 +971,34 @@ export default function Home({ initialPath = "/" }: { initialPath?: string }) {
                         </strong>
                       </div>
                       <div>
-                        <small>PREFERRED MARKET</small>
-                        <strong>{quant.market}-PERP</strong>
+                        <small>SAMPLE P&amp;L</small>
+                        <strong>
+                          {quant.active
+                            ? `${demoMetrics(quant).pnl >= 0 ? "+" : "−"}$${Math.abs(demoMetrics(quant).pnl).toLocaleString("en-US")}`
+                            : "—"}
+                        </strong>
                       </div>
                       <div>
-                        <small>COLLECTED CARDS</small>
+                        <small>SAMPLE EQUITY</small>
+                        <strong>
+                          ${demoMetrics(quant).equity.toLocaleString("en-US")}
+                        </strong>
+                      </div>
+                      <div>
+                        <small>SAMPLE VOLUME</small>
+                        <strong>
+                          ${demoMetrics(quant).volume.toLocaleString("en-US")}
+                        </strong>
+                      </div>
+                      <div>
+                        <small>WIN RATE / MAX DD</small>
+                        <strong>
+                          {demoMetrics(quant).winRate}% /{" "}
+                          {demoMetrics(quant).maxDrawdown}%
+                        </strong>
+                      </div>
+                      <div>
+                        <small>CARDS OWNED</small>
                         <strong>
                           {
                             saved.cards.filter((c) => c.quantId === quant.id)
@@ -837,26 +1007,98 @@ export default function Home({ initialPath = "/" }: { initialPath?: string }) {
                         </strong>
                       </div>
                     </div>
+                    <p className="fine">
+                      Fixed fictional sample. P&amp;L equals sample equity ×
+                      Week 1 ROI; no real wallet or Phoenix account is linked.
+                    </p>
                   </>
                 )}
                 {profileTab === "Performance" && (
-                  <p className="fine">
-                    Only the fixed simulated Week 1 ROI scenario is available.
-                    Equity, PnL, drawdown and full-season ROI are unavailable;
-                    no real history is inferred.
-                  </p>
+                  <div className="profile-analytic">
+                    <span className="eyebrow">SYNTHETIC WEEK 1 SAMPLE</span>
+                    <h3>Performance trend</h3>
+                    <svg
+                      viewBox="0 0 132 40"
+                      role="img"
+                      aria-label={`${quant.name} synthetic performance trend`}
+                    >
+                      <polyline points={demoSparkline(quant)} />
+                    </svg>
+                    <p className="fine">
+                      Illustrative trend, not historical trades or reconciled
+                      Phoenix ROI.
+                    </p>
+                  </div>
                 )}
                 {profileTab === "Positions" && (
-                  <p className="fine">
-                    No simulated positions are assigned to this fictional Quant.
-                    Observed Phoenix accounts remain separate.
-                  </p>
+                  <div className="profile-analytic">
+                    <span className="eyebrow">
+                      ILLUSTRATIVE SCENARIO · NO LIVE POSITIONS
+                    </span>
+                    <h3>Position examples</h3>
+                    {quant.active ? (
+                      <div className="profile-mini-table">
+                        <div>
+                          <span>Long · {quant.market}-PERP</span>
+                          <strong>
+                            {Math.round(
+                              demoMetrics(quant).pnl * 0.6,
+                            ).toLocaleString("en-US")}{" "}
+                            sample P&amp;L
+                          </strong>
+                        </div>
+                        <div>
+                          <span>Short · {quant.market}-PERP</span>
+                          <strong>
+                            {(
+                              demoMetrics(quant).pnl -
+                              Math.round(demoMetrics(quant).pnl * 0.6)
+                            ).toLocaleString("en-US")}{" "}
+                            sample P&amp;L
+                          </strong>
+                        </div>
+                      </div>
+                    ) : (
+                      <p>
+                        No sample positions for this inactive fictional Quant.
+                      </p>
+                    )}
+                    <p className="fine">
+                      These examples are synthetic and are not Phoenix account
+                      positions.
+                    </p>
+                  </div>
                 )}
                 {profileTab === "Trade History" && (
-                  <p className="fine">
-                    No fills or trade history are fabricated for this fictional
-                    persona.
-                  </p>
+                  <div className="profile-analytic">
+                    <span className="eyebrow">
+                      ILLUSTRATIVE ACTIVITY · NOT ON-CHAIN FILLS
+                    </span>
+                    <h3>Sample trade sequence</h3>
+                    {quant.active ? (
+                      <div className="profile-mini-table">
+                        <div>
+                          <span>01 · Open exposure</span>
+                          <strong>{quant.market}-PERP</strong>
+                        </div>
+                        <div>
+                          <span>02 · Adjust risk</span>
+                          <strong>{quant.market}-PERP</strong>
+                        </div>
+                        <div>
+                          <span>03 · Close sample</span>
+                          <strong>{quant.market}-PERP</strong>
+                        </div>
+                      </div>
+                    ) : (
+                      <p>
+                        No sample activity for this inactive fictional Quant.
+                      </p>
+                    )}
+                    <p className="fine">
+                      No prices, timestamps or transaction hashes are invented.
+                    </p>
+                  </div>
                 )}
                 {profileTab === "Fantasy" && (
                   <div className="stats">
